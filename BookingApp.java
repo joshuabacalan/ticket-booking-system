@@ -79,16 +79,15 @@ public class BookingApp {
             seats[i].displayInfo();
         }
     }
-
-    
+ 
     private static void bookSeats() {
         System.out.println("\n--- BOOK SEATS ---");
         viewSeats();
 
-        Seat[] chosen = new Seat[seatCount];   // temporary list of this transaction
+        Seat[] chosen = new Seat[seatCount];   
         int chosenCount = 0;
 
-        
+       
         while (true) {
             System.out.print("\nEnter seat number (or 0 to finish): ");
             String input = sc.nextLine().trim();
@@ -110,10 +109,21 @@ public class BookingApp {
             } else if (indexOf(chosen, chosenCount, seat) != -1) {
                 System.out.println("Seat " + seat.getSeatNumber() + " is already in your list.");
             } else {
-                chosen[chosenCount] = seat;
-                chosenCount++;
-                System.out.printf("Added %s (%s) - PHP %.2f%n",
-                        seat.getSeatNumber(), seat.getSeatType(), seat.getPrice());
+                
+                if (confirm("Are you sure you want to select seat " + seat.getSeatNumber() + "? (Y/N): ")) {
+                    
+                    chosen[chosenCount] = seat;
+                    chosenCount++;
+                    System.out.printf("Added %s (%s) - PHP %.2f%n",
+                            seat.getSeatNumber(), seat.getSeatType(), seat.getPrice());
+                    
+                    
+                    if (!confirm("Do you want to book another seat? (Y/N): ")) {
+                        break; 
+                    }
+                } else {
+                    System.out.println("Seat " + seat.getSeatNumber() + " was not added.");
+                }
             }
         }
 
@@ -132,12 +142,12 @@ public class BookingApp {
         }
         System.out.printf("TOTAL: PHP %.2f%n", computeTotal(chosen, chosenCount));
 
-        if (!confirm("Confirm booking? (Y/N): ")) {
+        
+        if (!confirm("Are you sure you want to confirm this booking? (Y/N): ")) {
             System.out.println("Booking cancelled. No seats were changed.");
             return;
         }
 
-        
         for (int i = 0; i < chosenCount; i++) {
             Bookable b = chosen[i];   
             b.book();
@@ -146,7 +156,6 @@ public class BookingApp {
         
         printSummary(chosen, chosenCount);
     }
-
     
     private static void cancelBooking() {
         System.out.println("\n--- CANCEL A BOOKING ---");
