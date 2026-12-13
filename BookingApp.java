@@ -155,30 +155,48 @@ public class BookingApp {
 
         
         printSummary(chosen, chosenCount);
+
+        System.out.println("\nThank you for booking! Enjoy the event.");
     }
     
-    private static void cancelBooking() {
+       private static void cancelBooking() {
         System.out.println("\n--- CANCEL A BOOKING ---");
         viewSeats();
 
-        System.out.print("\nEnter seat number to cancel (0 to go back): ");
-        String input = sc.nextLine().trim();
+        while (true) {
+            System.out.print("\nEnter seat number to cancel (or 0 to finish): ");
+            String input = sc.nextLine().trim();
 
-        if (input.equals("0")) {
-            return;
-        }
+            if (input.equals("0")) {
+                break;
+            }
+            if (input.isEmpty()) {
+                System.out.println("Input cannot be empty.");
+                continue;
+            }
 
-        Seat seat = findSeat(input);
+            Seat seat = findSeat(input);
 
-        if (seat == null) {
-            System.out.println("Seat " + input.toUpperCase() + " does not exist.");
-        } else if (!seat.isBooked()) {
-            System.out.println("Seat " + seat.getSeatNumber() + " is not booked.");
-        } else {
-            Bookable b = seat;        
-            b.cancel();
-            System.out.println("Booking for seat " + seat.getSeatNumber()
-                    + " cancelled. Seat is now OPEN.");
+            if (seat == null) {
+                System.out.println("Seat " + input.toUpperCase() + " does not exist.");
+            } else if (!seat.isBooked()) {
+                System.out.println("Seat " + seat.getSeatNumber() + " is not booked.");
+            } else {
+                
+                if (confirm("Are you sure you want to cancel seat " + seat.getSeatNumber() + "? (Y/N): ")) {
+                    
+                    Bookable b = seat;        
+                    b.cancel();
+                    System.out.println("Booking for seat " + seat.getSeatNumber() + " cancelled. Seat is now OPEN.");
+                    
+                   
+                    if (!confirm("Do you want to cancel another booking? (Y/N): ")) {
+                        break; 
+                    }
+                } else {
+                    System.out.println("Cancellation aborted for seat " + seat.getSeatNumber() + ".");
+                }
+            }
         }
     }
 
